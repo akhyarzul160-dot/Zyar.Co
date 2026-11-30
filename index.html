@@ -1,1 +1,201 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zyar.Co — Kedai Produk Digital</title>
+  <style>
+    :root {
+      --bg-main: #1c1917; /* Coklat gelap mewah / Warm charcoal-brown */
+      --bg-card: #292524; /* Coklat gelap kad */
+      --primary: #d97706; /* Emas / Warm Amber */
+      --primary-hover: #b45309;
+      --accent: #10b981;
+      --text-main: #fafaf9;
+      --text-muted: #a8a29e;
+      --border: #44403c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); line-height: 1.5; padding-bottom: 3rem; }
+    header { background: rgba(28, 25, 23, 0.95); border-bottom: 1px solid var(--border); padding: 1rem; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.25rem; font-weight: bold; color: #fff; text-decoration: none; letter-spacing: 0.5px; }
+    .logo span { color: var(--primary); }
+    .cart-badge { background: var(--primary); color: #fff; padding: 0.4rem 0.8rem; border-radius: 6px; text-decoration: none; font-size: 0.9rem; font-weight: bold; }
+    .container { padding: 1rem; max-width: 800px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin-bottom: 0.5rem; }
+    p.desc { color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem; }
+    .product-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media(min-width: 600px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .card h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+    .card p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; }
+    .price { font-weight: bold; color: var(--primary); font-size: 1.1rem; }
+    button, .btn { background: var(--primary); color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+    button:hover { background: var(--primary-hover); }
+    
+    .section-title { margin: 2rem 0 1rem; font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 0.75rem; border-radius: 6px; margin-bottom: 0.5rem; border: 1px solid var(--border); font-size: 0.9rem; }
+    .form-group { margin-bottom: 0.75rem; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+    .form-group input { width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-main); color: #fff; }
+    .whatsapp-btn { background: #25d366; width: 100%; margin-top: 0.5rem; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--primary); color: #fff; padding: 0.6rem 1.2rem; border-radius: 6px; font-weight: bold; transition: transform 0.3s ease; z-index: 100; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
 
+  <header>
+    <a href="#" class="logo">Zyar<span>.Co</span></a>
+    <a href="#cartSection" class="cart-badge" id="cartBadge">Troli (0)</a>
+  </header>
+
+  <div class="container">
+    <h1>Katalog Produk Digital</h1>
+    <p class="desc">Pilih templat atau aset digital eksklusif anda. Pembayaran pantas terus melalui WhatsApp!</p>
+
+    <div class="product-grid" id="productGrid"></div>
+
+    <div id="cartSection">
+      <h2 class="section-title">Troli Belanja Anda</h2>
+      <div id="cartList">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Troli anda kosong.</p>
+      </div>
+      
+      <div style="margin-top: 1rem; display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: bold;">
+        <span>Jumlah:</span>
+        <span id="cartTotal" style="color: var(--primary);">RM0.00</span>
+      </div>
+
+      <form id="checkoutForm" style="margin-top: 1rem;">
+        <div class="form-group">
+          <label>Nama Penuh</label>
+          <input type="text" id="buyerName" required placeholder="Ahmad Zaki" />
+        </div>
+        <div class="form-group">
+          <label>Nombor WhatsApp (cth: 60123456789)</label>
+          <input type="text" id="buyerPhone" required placeholder="6012..." />
+        </div>
+        <button type="submit" class="whatsapp-btn">Hantar Pesanan via WhatsApp ➔</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Nota ditambah!</div>
+
+  <script>
+    const products = [
+      { id: 1, title: "Creator Notion OS", price: 49.00, desc: "Sistem pengurusan kandungan & projek lengkap.", link: "https://zyarco.example/notion" },
+      { id: 2, title: "Urban Lightroom Presets", price: 29.00, desc: "15 preset mudah alih & desktop untuk gambar jalanan.", link: "https://zyarco.example/presets" },
+      { id: 3, title: "Mobile Commerce UI Kit", price: 89.00, desc: "80+ skrin Figma moden mod gelap.", link: "https://zyarco.example/uikit" },
+      { id: 4, title: "Freelance Tax Tracker", price: 35.00, desc: "Google Sheets belanjawan & cukai automatik.", link: "https://zyarco.example/sheet" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem("zyarco_local_cart") || "[]");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function renderStore() {
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = products.map(p => `
+        <div class="card">
+          <div>
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span class="price">RM${p.price.toFixed(2)}</span>
+            <button onclick="addToCart(${p.id})">Tambah</button>
+          </div>
+        </div>
+      `).join("");
+
+      const cartList = document.getElementById("cartList");
+      const cartBadge = document.getElementById("cartBadge");
+      const cartTotal = document.getElementById("cartTotal");
+
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      cartBadge.textContent = `Troli (${totalItems})`;
+
+      if (cart.length === 0) {
+        cartList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Troli anda kosong.</p>`;
+        cartTotal.textContent = "RM0.00";
+        return;
+      }
+
+      let totalSum = 0;
+      cartList.innerHTML = cart.map(item => {
+        const sub = item.price * item.qty;
+        totalSum += sub;
+        return `
+          <div class="cart-item">
+            <div>
+              <strong>${item.title}</strong><br>
+              <span style="color: var(--text-muted);">RM${item.price.toFixed(2)} x ${item.qty}</span>
+            </div>
+            <button onclick="removeFromCart(${item.id})" style="background:#ef4444; padding:0.3rem 0.6rem; font-size:0.8rem;">Buang</button>
+          </div>
+        `;
+      }).join("");
+
+      cartTotal.textContent = `RM${totalSum.toFixed(2)}`;
+      localStorage.setItem("zyarco_local_cart", JSON.stringify(cart));
+    }
+
+    window.addToCart = function(id) {
+      const prod = products.find(p => p.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: prod.id, title: prod.title, price: prod.price, link: prod.link, qty: 1 });
+      }
+      renderStore();
+      showToast(`Berjaya tambah "${prod.title}"!`);
+    }
+
+    window.removeFromCart = function(id) {
+      cart = cart.filter(item => item.id !== id);
+      renderStore();
+      showToast("Item dipadam dari troli.");
+    }
+
+    document.getElementById("checkoutForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      if (cart.length === 0) {
+        showToast("Sila pilih produk dahulu!");
+        return;
+      }
+
+      const name = document.getElementById("buyerName").value;
+      const phone = document.getElementById("buyerPhone").value;
+
+      let msg = `Pesanan Baru Zyar.Co%0A`;
+      msg += `Nama: ${name}%0A`;
+      msg += `Tel: ${phone}%0A%0A`;
+      msg += `Senarai Produk:%0A`;
+
+      let sum = 0;
+      cart.forEach(i => {
+        msg += `- ${i.title} (x${i.qty}) - RM${(i.price * i.qty).toFixed(2)}%0A  Pautan: ${i.link}%0A`;
+        sum += i.price * i.qty;
+      });
+      msg += `%0AJumlah Keseluruhan: RM${sum.toFixed(2)}`;
+
+      cart = [];
+      renderStore();
+
+      const sellerPhone = "60123456789"; 
+      window.location.href = `https://wa.me/${sellerPhone}?text=${msg}`;
+    });
+
+    renderStore();
+  </script>
+</body>
+</html>
